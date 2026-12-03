@@ -1,5 +1,7 @@
 # Folder layout
 
+> Shipped example. Replace with your own: see docs/build-your-own-canon.md in the pack repo. The scripts read folders from the JSON block in the vault's `SCHEMA.md`, not from this table.
+
 Copy of the ownership table in the vault template's `SCHEMA.md`. The three-layer idea (immutable sources, an agent-owned wiki, a schema file) follows Karpathy's LLM wiki pattern; `ideas/`, `decisions/`, `daily/` and `proposals/` are additions for operators who also run a business from the vault.
 
 ## Who owns what

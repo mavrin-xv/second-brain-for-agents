@@ -7,6 +7,8 @@ description: Searches the markdown vault before the agent answers or writes, usi
 
 Search first, then answer or write. The cheapest way to keep a vault clean is never creating the second page about the same thing.
 
+Paths: `skills/` in the commands below stands for the folder the skills were installed into (for example `~/.claude/skills/` or `~/.codex/skills/`), not a folder in your project. Pass `--vault` or set `VAULT_DIR`; the default is `./vault`.
+
 ## Command
 
 ```bash

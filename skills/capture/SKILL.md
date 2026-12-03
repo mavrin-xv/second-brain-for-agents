@@ -7,6 +7,8 @@ description: Saves thoughts, todos, ideas, decisions and links into the right va
 
 Two jobs: put the human's own words somewhere safe, and put external sources into `raw/` so `wiki-ingest` can compile them. Capture never summarises or rewrites. Compiling is a separate step.
 
+Paths: `skills/` in the commands below stands for the folder the skills were installed into (for example `~/.claude/skills/` or `~/.codex/skills/`), not a folder in your project. Pass `--vault` or set `VAULT_DIR`; the default is `./vault`.
+
 ## Before you write
 
 1. Read `SCHEMA.md` in the vault. If missing, stop and run `vault-setup`.
@@ -22,7 +24,7 @@ echo "<transcript text>" | python3 skills/capture/scripts/new_note.py --type inb
 python3 skills/capture/scripts/new_note.py --type decision --title "No wholesale in 2026" --body "..."
 ```
 
-- Types: `inbox`, `idea`, `decision`, `daily`, `concept`, `entity`, `answer`.
+- Types: `inbox`, `idea`, `decision`, `daily`, `concept`, `entity`, `answer`. These are the shipped example. The script reads the real list from the JSON block in the vault's `SCHEMA.md` (or `--config FILE`), so a vault can add, rename or drop types. To build your own map, see `docs/build-your-own-canon.md` in the pack repo.
 - The body is written exactly as given. Do not fix typos, do not translate, do not tidy. The human's phrasing is data.
 - Dated types get `YYYY-MM-DD-slug.md`. Concept and entity pages get a topic slug; if that page exists the script prints its path and exits 3, so you update it.
 - Every new note starts `reviewed: false`. Field rules per type: `references/frontmatter.md`.

@@ -7,9 +7,11 @@ The night job is plain scripts, so any scheduler works. It must not need a model
 `templates/nightly.sh` in this repo runs, in order: qmd re-index (if installed), graph with footers, health report, ingest queue, dreaming scan. It writes the health report to `proposals/health-YYYY-MM-DD.txt` and exits non-zero if any step failed.
 
 ```bash
-cp templates/nightly.sh ~/notes/nightly.sh
+cp templates/nightly.sh ~/notes/nightly.sh     # from the clone; install.sh also leaves a copy at ~/.claude/skills/dreaming/nightly.sh
 VAULT_DIR=~/notes/vault ~/notes/nightly.sh
 ```
+
+The job looks for the scripts in `~/.claude/skills`. If the skills live elsewhere (a project install, Codex, a clone), set `PACK`, for example `PACK=~/.codex/skills`.
 
 Failures should be loud: if a step errors, the morning review should say so instead of showing an empty proposal file. Check the exit code of the script, or send the health file to wherever you read things in the morning.
 

@@ -7,6 +7,8 @@ description: Runs 14 health checks on an agent-maintained markdown vault (broken
 
 Vaults rot quietly: sources saved and never read, ideas that never get a yes or no, links to pages that were renamed, two pages on the same topic. This skill finds that drift and turns it into a short fix list.
 
+Paths: `skills/` in the commands below stands for the folder the skills were installed into (for example `~/.claude/skills/` or `~/.codex/skills/`), not a folder in your project. Pass `--vault` or set `VAULT_DIR`; the default is `./vault`.
+
 ## Command
 
 ```bash
@@ -15,7 +17,7 @@ python3 skills/vault-health/scripts/vault_health.py --json           # for dream
 python3 skills/vault-health/scripts/vault_health.py --fail-on error  # exit 1 on any error (cron, CI)
 ```
 
-Thresholds come from `SCHEMA.md` frontmatter: `stale_raw_days`, `stale_inbox_days`, `stale_idea_days`.
+Thresholds come from `SCHEMA.md` frontmatter: `stale_raw_days`, `stale_inbox_days`, `stale_idea_days`. The rest (types that must cite, required frontmatter, graph age, score penalties) comes from the `health` keys of the JSON block in the same file, or from `--config FILE`. The shipped values are an example; to set your own, see `docs/build-your-own-canon.md` in the pack repo.
 
 ## Checks
 

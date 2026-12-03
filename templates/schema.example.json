@@ -1,0 +1,23 @@
+{
+  "_comment": "Example type map for new_note.py, vault_health.py and dream_digest.py. These are the built-in defaults. Either paste the two keys into the json block of your vault's SCHEMA.md, or pass this file with --config. Order of precedence: --config, then SCHEMA.md, then built-in defaults. See docs/build-your-own-canon.md.",
+  "types": {
+    "inbox":    {"folder": "inbox", "name": "dated", "heading": false},
+    "idea":     {"folder": "ideas", "name": "dated", "frontmatter": {"status": "new", "effort": "S"}},
+    "decision": {"folder": "decisions", "name": "dated"},
+    "daily":    {"folder": "daily", "name": "day"},
+    "concept":  {"folder": "wiki/concepts", "name": "topic"},
+    "entity":   {"folder": "wiki/entities", "name": "topic"},
+    "answer":   {"folder": "wiki/answers", "name": "dated"}
+  },
+  "health": {
+    "required_frontmatter": ["type", "title", "reviewed"],
+    "cited_types": ["concept", "entity", "answer"],
+    "thin_types": ["concept"],
+    "inbox_type": "inbox",
+    "idea_type": "idea",
+    "idea_open_status": "new",
+    "graph_stale_days": 7,
+    "error_penalty": 8,
+    "warn_penalty": 2
+  }
+}

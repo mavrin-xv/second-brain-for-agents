@@ -91,6 +91,8 @@ def main():
     ap.add_argument("--hybrid", action="store_true", help="with qmd: use `qmd query` (vector + rerank)")
     a = ap.parse_args()
     vault = Path(a.vault).expanduser().resolve()
+    if not (vault / "SCHEMA.md").exists():
+        sys.exit(f"no SCHEMA.md in {vault}. Point --vault or VAULT_DIR at your vault, or run vault-setup/scripts/init_vault.py first.")
 
     qmd = shutil.which("qmd")
     if qmd and not a.no_qmd and not a.folder:

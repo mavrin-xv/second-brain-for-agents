@@ -7,6 +7,8 @@ description: Nightly consolidation for an agent-maintained vault. Scans recent a
 
 Sleep consolidates memory: the day's fragments get merged, linked and promoted into something you can use. This skill does that for a vault, with one difference that matters: **the agent proposes, the human decides**. An agent that rewrites its own memory unsupervised drifts, and nobody notices until the notes are wrong.
 
+Paths: `skills/` in the commands below stands for the folder the skills were installed into (for example `~/.claude/skills/` or `~/.codex/skills/`), not a folder in your project. Pass `--vault` or set `VAULT_DIR`; the default is `./vault`.
+
 ## The loop
 
 ```
@@ -34,6 +36,8 @@ The script finds five kinds of candidates by rule:
 | review | wiki pages still `reviewed: false` after 30 days (batched, 10 at most) |
 
 Every candidate gets an ID (`D-YYYYMMDD-NN`), a `key` (hash of kind + evidence files), evidence paths, a proposal and `decision: pending`. A key that appears in any earlier proposal file is skipped, so a killed idea is not proposed again tomorrow.
+
+The cut-offs in this table (60%, 2+, 30 days, 10 per night) are a shipped example set in `scripts/dream_digest.py`; to change them, see `docs/build-your-own-canon.md` in the pack repo.
 
 Exact file format: `references/proposal-format.md`. Scheduling recipes for cron, launchd, Windows Task Scheduler and agent harness schedulers: `references/scheduling.md`.
 

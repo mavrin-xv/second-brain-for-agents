@@ -7,6 +7,8 @@ description: Builds the vault's link graph from wikilinks, markdown links and op
 
 A vault without links is a pile of files. The graph shows what is central, what is isolated and what points at nothing, so the agent and the human know where to look.
 
+Paths: `skills/` in the commands below stands for the folder the skills were installed into (for example `~/.claude/skills/` or `~/.codex/skills/`), not a folder in your project. Pass `--vault` or set `VAULT_DIR`; the default is `./vault`.
+
 ## Command
 
 ```bash

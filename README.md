@@ -17,10 +17,24 @@ git clone https://github.com/mavrin-xv/second-brain-for-agents && cd second-brai
 ```
 
 <!-- install-notes:start -->
-Other ways in: as a Claude Code plugin, run `/plugin marketplace add mavrin-xv/second-brain-for-agents` and then `/plugin install second-brain-for-agents@second-brain-for-agents`. For Codex or another agent that reads `SKILL.md`, copy the folders under `skills/` into its skills directory. On Windows, run `install.sh` from Git Bash or WSL and type `py -3` where these docs say `python3`.
+Other ways in: as a Claude Code plugin, run `/plugin marketplace add mavrin-xv/second-brain-for-agents` and then `/plugin install second-brain-for-agents@second-brain-for-agents`. For Codex or another agent that reads `SKILL.md`, `install.sh` does not apply (it writes to `.claude/`): copy the folders under `skills/` into that agent's skills directory (for Codex, `mkdir -p ~/.codex/skills && cp -R skills/* ~/.codex/skills/`), or just point the agent at this clone. On Windows, run `install.sh` from Git Bash or WSL and type `py -3` where these docs say `python3`.
 <!-- install-notes:end -->
 
+Needs: Python 3.8+ for the helper scripts (stdlib only). No accounts, keys or paid services. qmd and defuddle are optional.
+
 Then tell your agent: `set up a vault in ~/notes/vault` and `save this: https://example.com/some-article`.
+
+## For agents: start here
+
+You were given this repo and asked to set it up for your owner's notes. Do it in this order.
+
+1. **Install.** Claude Code: `./install.sh` (or `--project`). Other agents: copy `skills/*` as in the install notes above. Keep the clone: `docs/` and `templates/schema.example.json` are read from it.
+2. **Paths.** Commands in every `SKILL.md` are written from the pack root as `python3 skills/<skill>/scripts/...`. After install, `skills/` means the folder the skills were copied to (`~/.claude/skills/`, `./.claude/skills/` or `~/.codex/skills/`). Every script takes `--vault` or reads `VAULT_DIR`; without either it uses `./vault` and stops with "no SCHEMA.md" if there is no vault there.
+3. **Read** `skills/vault-setup/SKILL.md` first, then `capture`, then the others as the owner needs them.
+4. **Ask the owner**, one message: where the vault should live (an existing Obsidian folder is fine), one line on what it is for, which folders are private, and whether they already have notes to keep where they are.
+5. **Create and fill the slots** in their vault, not in this repo: `SCHEMA.md` (Purpose line, `protected:`, the `stale_*_days` lines, and the JSON block of note types if theirs differ from the seven shipped ones), `ideas/TEMPLATE.md`, `decisions/TEMPLATE.md`, plus one line in their project's `CLAUDE.md` or `AGENTS.md` pointing at the vault. The ceramics studio in `examples/` is sample data only; nothing from it goes into their vault. To derive types, templates and thresholds from their own notes, follow [docs/build-your-own-canon.md](docs/build-your-own-canon.md).
+6. **Prove it works:** `python3 <skills>/vault-health/scripts/vault_health.py --vault <their vault>` prints `vault health 100/100` on a fresh vault. On a copy of `examples/sample-vault` it reports 62/100 with 3 errors and 7 warnings.
+7. **Optional:** nightly job (`skills/dreaming/references/scheduling.md`; set `PACK` to the skills folder if it is not `~/.claude/skills`) and qmd (`skills/vault-search/references/qmd-setup.md`).
 
 ---
 
@@ -99,6 +113,10 @@ Full run with every script: [examples/walkthrough.md](examples/walkthrough.md).
 
 Three layers, as in the LLM wiki pattern: `raw/` is never edited, `wiki/` belongs to the agent, `SCHEMA.md` holds the rules both of you follow. More in [docs/how-it-works.md](docs/how-it-works.md).
 
+## Make it yours
+
+The folder layout, the note types, the page templates and the health thresholds are a shipped example of one way to run a vault. `SCHEMA.md` in your vault is the slot: its frontmatter and its JSON block are what the scripts read, so your edits change what they do. [docs/build-your-own-canon.md](docs/build-your-own-canon.md) shows how to derive your own map from about 100 notes you already have, and your templates from your best pages.
+
 ## Configure
 
 | Setting | Where | Default |
@@ -107,6 +125,8 @@ Three layers, as in the LLM wiki pattern: `raw/` is never edited, `wiki/` belong
 | Protected folders (never read or linked by scripts) | `SCHEMA.md`, `protected:` line | `private` |
 | Stale thresholds (inbox, raw, ideas) | `SCHEMA.md`, `stale_*_days:` lines | 7, 3, 30 |
 | Backlink footer threshold | `SCHEMA.md`, `footer_threshold:` | 3 inbound links |
+| Note types and their folders | `SCHEMA.md`, JSON block, `types` (or `--config FILE`) | inbox, idea, decision, daily, concept, entity, answer |
+| Health rules (types that must cite, required frontmatter, graph age, score penalties) | `SCHEMA.md`, JSON block, `health` (or `--config FILE`) | see `templates/schema.example.json` |
 | Search engine | install qmd (`npm install -g @tobilu/qmd`) or nothing | built-in BM25 |
 | Clean HTML extraction | install defuddle, then `fetch_source.py --defuddle` | built-in stripper |
 | Candidates per night | `dream_digest.py scan --max N` | 10 |

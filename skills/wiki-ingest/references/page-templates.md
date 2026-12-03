@@ -1,5 +1,7 @@
 # Wiki page templates
 
+> Shipped example. Replace with your own: see docs/build-your-own-canon.md in the pack repo.
+
 Keep pages short and dense. A page that needs scrolling should probably be two pages.
 
 ## Source page: `wiki/sources/<slug>.md`

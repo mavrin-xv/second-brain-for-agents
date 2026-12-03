@@ -1,5 +1,7 @@
 # Routing rules
 
+> Shipped example. Replace with your own: see docs/build-your-own-canon.md in the pack repo.
+
 The agent asks these questions in order for every new item and stops at the first yes. Same text as in `SCHEMA.md`.
 
 ## Decision order

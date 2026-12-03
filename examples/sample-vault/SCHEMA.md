@@ -7,7 +7,7 @@ footer_threshold: 3
 ---
 # Vault schema
 
-This file is the contract between you and the agent that maintains this vault. The agent reads it before every write. Edit it freely; the scripts read the frontmatter above.
+This file is the contract between you and the agent that maintains this vault. The agent reads it before every write. Edit it freely: the scripts read the frontmatter above and the JSON block at the end, so a change here changes what they do.
 
 ## Purpose
 
@@ -69,4 +69,37 @@ reviewed: false
 confidence: high | medium | low  # wiki pages only
 tags: []
 ---
+```
+
+## Machine-readable map
+
+The scripts read this block. Change it together with the tables above: add a note type, rename a folder, change what the health check demands. Delete the block and the scripts fall back to their built-in defaults, which are the values shown here.
+
+- `types`: one entry per note type that `new_note.py --type` accepts. `folder` is where it lands. `name` is `dated` (YYYY-MM-DD-slug), `topic` (slug only, one page per topic, never a twin) or `day` (YYYY-MM-DD). `frontmatter` adds extra keys. `"heading": false` saves the body with no title line.
+- `health`: what `vault_health.py` checks. `cited_types` must cite a source, `thin_types` are flagged when backed by one source, `inbox_type` and `idea_type` name the types whose folders go stale, the penalties set the score.
+- Fixed names the scripts do not read from here: `raw/`, `wiki/`, `wiki/sources/`, `proposals/`, `index.md`, `log.md`, `GRAPH.md`, and `decisions/` in the dreaming merge scan.
+
+```json
+{
+  "types": {
+    "inbox":    {"folder": "inbox", "name": "dated", "heading": false},
+    "idea":     {"folder": "ideas", "name": "dated", "frontmatter": {"status": "new", "effort": "S"}},
+    "decision": {"folder": "decisions", "name": "dated"},
+    "daily":    {"folder": "daily", "name": "day"},
+    "concept":  {"folder": "wiki/concepts", "name": "topic"},
+    "entity":   {"folder": "wiki/entities", "name": "topic"},
+    "answer":   {"folder": "wiki/answers", "name": "dated"}
+  },
+  "health": {
+    "required_frontmatter": ["type", "title", "reviewed"],
+    "cited_types": ["concept", "entity", "answer"],
+    "thin_types": ["concept"],
+    "inbox_type": "inbox",
+    "idea_type": "idea",
+    "idea_open_status": "new",
+    "graph_stale_days": 7,
+    "error_penalty": 8,
+    "warn_penalty": 2
+  }
+}
 ```

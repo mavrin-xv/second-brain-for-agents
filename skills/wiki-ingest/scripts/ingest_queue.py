@@ -51,6 +51,8 @@ def main():
     a = ap.parse_args()
 
     vault = Path(a.vault).expanduser().resolve()
+    if not (vault / "SCHEMA.md").exists():
+        sys.exit(f"no SCHEMA.md in {vault}. Point --vault or VAULT_DIR at your vault, or run vault-setup/scripts/init_vault.py first.")
     raw_dir, wiki_dir = vault / "raw", vault / "wiki"
     if not raw_dir.is_dir():
         sys.exit(f"no raw/ folder in {vault}")

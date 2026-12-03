@@ -7,6 +7,8 @@ description: Compiles raw sources in the vault into wiki pages, the Karpathy LLM
 
 `raw/` holds what the world said. `wiki/` holds what the vault knows, written by the agent, each claim pointing back to a source. Ingest is the step between them. One source usually touches 3 to 10 wiki pages.
 
+Paths: `skills/` in the commands below stands for the folder the skills were installed into (for example `~/.claude/skills/` or `~/.codex/skills/`), not a folder in your project. Pass `--vault` or set `VAULT_DIR`; the default is `./vault`.
+
 ## Step 1: pick what to compile
 
 ```bash
@@ -33,7 +35,7 @@ A raw file counts as compiled when any wiki page mentions its file name (the sou
 
 ## Step 3: write
 
-Use the page shapes in `references/page-templates.md`.
+Use the page shapes in `references/page-templates.md`. They are a shipped example: if the vault's `SCHEMA.md` has a `## Page shapes` section, that one wins. To build your own shapes, see `docs/build-your-own-canon.md` in the pack repo.
 
 1. **Source page** `wiki/sources/<slug>.md`: what the source is, who made it, the 3 to 7 claims worth keeping with the numbers, and what it does not cover. Frontmatter `raw:` points at the raw file.
 2. **Concept and entity pages**: add the new claims under the right heading, each ending with `([[sources/<slug>]])`. Add the source to `sources:`. Recompute `confidence` (high needs two independent sources). Set `updated:` and `reviewed: false`.

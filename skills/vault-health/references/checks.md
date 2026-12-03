@@ -1,5 +1,7 @@
 # Health checks in detail
 
+> Shipped example. Replace with your own: see docs/build-your-own-canon.md in the pack repo. Which types must cite, the graph age and the score penalties are the `health` keys of the JSON block in the vault's `SCHEMA.md`.
+
 Severity tiers follow the error / warning / info split used by kfchou/wiki-skills: errors break the vault for the agent, warnings are drift, info is context.
 
 ## Errors

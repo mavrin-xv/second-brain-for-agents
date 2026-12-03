@@ -7,6 +7,8 @@ description: Creates or tops up a markdown vault that an AI agent maintains itse
 
 One command creates the vault skeleton. The agent then follows `SCHEMA.md` for every later write.
 
+Paths: `skills/` in the commands below stands for the folder the skills were installed into (for example `~/.claude/skills/` or `~/.codex/skills/`), not a folder in your project. Pass `--vault` or set `VAULT_DIR`; the default is `./vault`.
+
 ## When to run
 
 - No vault yet, or the folder has notes but no `SCHEMA.md`.
@@ -25,6 +27,7 @@ One command creates the vault skeleton. The agent then follows `SCHEMA.md` for e
    - `protected:` folders the agent must never read or write (default `[private]`). Add journals, health, client folders.
    - Thresholds: `stale_raw_days`, `stale_inbox_days`, `stale_idea_days`, `footer_threshold`. Defaults are fine for a start.
    - One line under "Purpose" saying what this vault is for. The agent routes better with it.
+   - Optional: the JSON block at the end (note types, folders, health rules). The shipped map is an example. The scripts read this block, so edit it together with the tables. Same keys as `templates/schema.example.json` in the pack repo; to derive a map from the user's existing notes, see `docs/build-your-own-canon.md` in the pack repo.
 5. Tell the agent harness about the vault. Add this line to the project's `CLAUDE.md` or `AGENTS.md`:
    ```
    Vault at ./vault. Before writing anything there, read vault/SCHEMA.md and follow it.
@@ -38,7 +41,7 @@ If the user already has hundreds of notes, do not move them. Run setup, leave th
 
 ## What the template contains
 
-Read `references/folder-layout.md` for the folder table and `references/routing-rules.md` for the decision order the agent uses to pick a folder. Both are copies of what lands in `SCHEMA.md`, kept here so the agent can read them without a vault.
+Read `references/folder-layout.md` for the folder table and `references/routing-rules.md` for the decision order the agent uses to pick a folder. Both are copies of what lands in `SCHEMA.md`, kept here so the agent can read them without a vault. They describe the shipped example; a vault's own `SCHEMA.md` wins.
 
 ## Hard rules
 

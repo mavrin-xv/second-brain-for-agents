@@ -20,6 +20,10 @@ Checks (severity in brackets). Thresholds come from SCHEMA.md frontmatter.
 Score = 100 - 8 per error - 2 per warning (floor 0). It is a trend line, not a grade:
 compare it week to week.
 
+Which types need citations, the required frontmatter, the inbox and idea folders, the graph age
+and the score penalties are built-in defaults. A vault changes them with the ```json block in its
+SCHEMA.md ("types" and "health") or with --config FILE. Stale-day thresholds stay in the frontmatter.
+
 Usage:
   python vault_health.py                     # human report
   python vault_health.py --json              # for dashboards or the dreaming step
@@ -41,6 +45,54 @@ WIKI = re.compile(r"\[\[([^\[\]|#]+)(?:[#|][^\[\]]*)?\]\]")
 MDLINK = re.compile(r"\]\(([^)\s]+?\.md)(?:#[^)]*)?\)")
 FOOTER = re.compile(r"\n*---\n## Referenced by\n.*\Z", re.S)
 CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+
+# Built-in defaults. A vault overrides them with a ```json block in its SCHEMA.md, or with --config FILE
+# (same keys, see templates/schema.example.json). Missing keys fall back to these values.
+TYPES = {
+    "inbox": {"folder": "inbox", "name": "dated", "heading": False},
+    "idea": {"folder": "ideas", "name": "dated", "frontmatter": {"status": "new", "effort": "S"}},
+    "decision": {"folder": "decisions", "name": "dated"},
+    "daily": {"folder": "daily", "name": "day"},
+    "concept": {"folder": "wiki/concepts", "name": "topic"},   # topic pages are named by topic only
+    "entity": {"folder": "wiki/entities", "name": "topic"},
+    "answer": {"folder": "wiki/answers", "name": "dated"},
+}
+HEALTH = {
+    "required_frontmatter": ["type", "title", "reviewed"], "cited_types": ["concept", "entity", "answer"],
+    "thin_types": ["concept"], "inbox_type": "inbox", "idea_type": "idea", "idea_open_status": "new",
+    "graph_stale_days": 7, "error_penalty": 8, "warn_penalty": 2,
+}
+
+
+def vault_map(vault, config=None):
+    """Type and folder map. Built-in defaults < ```json block in the vault's SCHEMA.md < --config file."""
+    out = {"types": {k: dict(v) for k, v in TYPES.items()}, "health": dict(HEALTH)}
+    found = []
+    s = Path(vault) / "SCHEMA.md"
+    if s.exists():
+        m = re.search(r"^```json[ \t]*\r?\n(.*?)\r?\n```", s.read_text(encoding="utf-8", errors="ignore"), re.S | re.M)
+        if m:
+            found.append(("the json block in SCHEMA.md", m.group(1)))
+    if config:
+        try:
+            found.append((str(config), Path(config).read_text(encoding="utf-8-sig")))
+        except OSError as e:
+            sys.exit(f"cannot read config {config}: {e}")
+    for name, raw in found:
+        try:
+            d = json.loads(raw)
+        except ValueError as e:
+            sys.exit(f"bad JSON in {name}: {e}")
+        if not isinstance(d, dict):
+            sys.exit(f"bad JSON in {name}: expected an object")
+        if isinstance(d.get("types"), dict):
+            types = {k: v for k, v in d["types"].items() if isinstance(v, dict) and isinstance(v.get("folder"), str)}
+            if not types:
+                sys.exit(f"bad config in {name}: types has no entry with a folder")
+            out["types"] = types
+        if isinstance(d.get("health"), dict):
+            out["health"].update({k: v for k, v in d["health"].items() if k in HEALTH})
+    return out
 
 
 def fm_of(text):
@@ -87,10 +139,17 @@ def main():
     ap.add_argument("--vault", default=os.environ.get("VAULT_DIR", "vault"))
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--fail-on", choices=["error", "warn"], default=None)
+    ap.add_argument("--config", default=None, help="JSON file with types and health keys; overrides the json block in SCHEMA.md")
     a = ap.parse_args()
 
     vault = Path(a.vault).expanduser().resolve()
+    if not (vault / "SCHEMA.md").exists():
+        sys.exit(f"no SCHEMA.md in {vault}. Point --vault or VAULT_DIR at your vault, or run vault-setup/scripts/init_vault.py first.")
     cfg = schema(vault)
+    vmap = vault_map(vault, a.config)
+    H = vmap["health"]
+    inbox_dir = vmap["types"].get(H["inbox_type"], {}).get("folder")
+    idea_dir = vmap["types"].get(H["idea_type"], {}).get("folder")
     today = date.today()
     pages = {}
     for f in sorted(vault.rglob("*.md")):
@@ -139,19 +198,19 @@ def main():
     titles = defaultdict(list)
     for p, pg in wiki.items():
         fm = pg["fm"]
-        if fm is None or not all(k in fm for k in ("type", "title", "reviewed")):
-            add("error", "bad-frontmatter", p, "needs frontmatter with type, title, reviewed")
+        if fm is None or not all(k in fm for k in H["required_frontmatter"]):
+            add("error", "bad-frontmatter", p, "needs frontmatter with " + ", ".join(H["required_frontmatter"]))
             fm = fm or {}
         kind = fm.get("type", "")
         if kind == "source" and fm.get("raw") and not (vault / fm["raw"]).exists():
             add("error", "missing-raw", p, f"raw file {fm['raw']} not found")
-        if kind in ("concept", "entity", "answer"):
+        if kind in H["cited_types"]:
             cited = fm.get("sources", "").strip("[] ") or "[[sources/" in pg["text"]
             if not cited:
                 add("warn", "uncited", p, "no sources: and no [[sources/...]] citation")
             n_src = len({m for m in re.findall(r"\[\[(sources/[^\]|#]+)", pg["text"])} |
                         {s.strip() for s in fm.get("sources", "").strip("[]").split(",") if s.strip()})
-            if kind == "concept" and n_src == 1:
+            if kind in H["thin_types"] and n_src == 1:
                 add("info", "thin", p, "backed by one source")
         if not inbound.get(p):
             add("warn", "orphan", p, "no page links here")
@@ -168,16 +227,16 @@ def main():
         age = (today - day_of(pg["fm"], pg["path"])).days
         if p.startswith("raw/") and pg["path"].stem not in wiki_blob and age > cfg["raw"]:
             add("warn", "stale-raw", p, f"{age} days without a wiki page")
-        if p.startswith("inbox/") and age > cfg["inbox"]:
+        if inbox_dir and p.startswith(inbox_dir + "/") and age > cfg["inbox"]:
             add("warn", "stale-inbox", p, f"{age} days in inbox")
-        if p.startswith("ideas/") and Path(p).name != "TEMPLATE.md" and (pg["fm"] or {}).get("status", "") == "new" and age > cfg["idea"]:
-            add("warn", "stuck-idea", p, f"status new for {age} days, decide: test or kill")
+        if idea_dir and p.startswith(idea_dir + "/") and Path(p).name != "TEMPLATE.md" and (pg["fm"] or {}).get("status", "") == H["idea_open_status"] and age > cfg["idea"]:
+            add("warn", "stuck-idea", p, f"status {H['idea_open_status']} for {age} days, decide: test or kill")
 
     newest = max((pg["path"].stat().st_mtime for pg in wiki.values()), default=0)
     g = vault / "GRAPH.md"
     if wiki and not g.exists():
         add("warn", "stale-graph", "GRAPH.md", "missing, run knowledge-graph")
-    elif wiki and newest - g.stat().st_mtime > 7 * 86400:
+    elif wiki and newest - g.stat().st_mtime > H["graph_stale_days"] * 86400:
         add("warn", "stale-graph", "GRAPH.md", f"{int((newest - g.stat().st_mtime) / 86400)} days older than newest wiki page")
 
     unrev = sum(1 for pg in wiki.values() if (pg["fm"] or {}).get("reviewed", "false") != "true")
@@ -189,7 +248,7 @@ def main():
 
     E = sum(i["severity"] == "error" for i in issues)
     W = sum(i["severity"] == "warn" for i in issues)
-    score = max(0, 100 - 8 * E - 2 * W)
+    score = max(0, 100 - H["error_penalty"] * E - H["warn_penalty"] * W)
     result = {"vault": str(vault), "date": today.isoformat(), "pages": len(pages), "wiki_pages": len(wiki),
               "score": score, "errors": E, "warnings": W, "issues": issues}
     if a.json:

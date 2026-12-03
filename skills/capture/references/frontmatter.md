@@ -1,5 +1,7 @@
 # Frontmatter per note type
 
+> Shipped example. Replace with your own: see docs/build-your-own-canon.md in the pack repo. The type and folder columns are the defaults of the JSON block in the vault's `SCHEMA.md`; that block is what the scripts read.
+
 Fields the scripts write, and the fields `vault-health` checks. Keep values on one line; the scripts parse simple `key: value` lines, not nested YAML.
 
 | Type | Folder | Required | Optional |
